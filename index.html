@@ -1,0 +1,240 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoHub - Крипта, Биржи и Инвестиции</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #121212;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+        header {
+            background: #1f1f1f;
+            color: #00ff99;
+            text-align: center;
+            padding: 2rem;
+        }
+        nav {
+            background: #282828;
+            padding: 1rem;
+            text-align: center;
+        }
+        nav a {
+            color: #00ff99;
+            margin: 0 1.5rem;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        nav a:hover {
+            color: #ffffff;
+        }
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+        .section {
+            background: #1f1f1f;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+        h2 {
+            color: #00ff99;
+        }
+        footer {
+            background: #1f1f1f;
+            color: #e0e0e0;
+            text-align: center;
+            padding: 1rem;
+            position: relative;
+            bottom: 0;
+            width: 100%;
+        }
+        #calculator {
+            margin-top: 1rem;
+        }
+        input {
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            width: 100%;
+            background: #282828;
+            color: #e0e0e0;
+            border: 1px solid #00ff99;
+        }
+        button {
+            background: #00ff99;
+            color: #121212;
+            border: none;
+            padding: 0.75rem;
+            cursor: pointer;
+            width: 100%;
+        }
+        button:hover {
+            background: #00cc77;
+        }
+        canvas {
+            max-width: 100%;
+            background: #1f1f1f;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>CryptoHub: Всё о Крипте, Биржах и Инвестициях</h1>
+        <p>Узнай, как инвестировать в BTC, ETH и другие монеты. Не финансовый совет! Данные на 11 августа 2025.</p>
+    </header>
+    <nav>
+        <a href="#crypto">Криптовалюты</a>
+        <a href="#exchanges">Биржи</a>
+        <a href="#invest">Инвестиции</a>
+        <a href="#calc">Калькулятор</a>
+        <a href="#chart">График</a>
+    </nav>
+    <div class="container">
+        <div class="section" id="crypto">
+            <h2>Популярные Криптовалюты</h2>
+            <ul>
+                <li>Bitcoin (BTC): Король крипты, цена ~$118,769 (на 11 августа 2025).</li>
+                <li>Ethereum (ETH): Смарт-контракты и DeFi, цена ~$4,226.</li>
+                <li>Solana (SOL): Быстрая и дешёвая альтернатива, цена ~$180.</li>
+            </ul>
+            <p>Цены обновлены из реальных источников. Для динамики добавь API вроде CoinGecko.</p>
+        </div>
+        <div class="section" id="exchanges">
+            <h2>Лучшие Биржи</h2>
+            <p>Binance: Низкие комиссии, много пар.</p>
+            <p>Coinbase: Для новичков, с обучением.</p>
+            <p>ByBit: Фьючерсы и маржа.</p>
+            <p>Регистрируйся с реферальными ссылками, но проверяй KYC.</p>
+        </div>
+        <div class="section" id="invest">
+            <h2>Инвестиции в Крипту</h2>
+            <p>Советы: Диверсифицируй портфель, не вкладывай больше, чем можешь потерять. Изучай TA/FA.</p>
+            <p>Риски: Волатильность, регуляции, хаки.</p>
+        </div>
+        <div class="section" id="calc">
+            <h2>Калькулятор Инвестиций</h2>
+            <p>Рассчитай потенциальную прибыль (простая модель).</p>
+            <div id="calculator">
+                <label>Сумма инвестиций ($):</label>
+                <input type="number" id="amount" placeholder="1000">
+                <label>Ожидаемая доходность (% в год):</label>
+                <input type="number" id="rate" placeholder="20">
+                <label>Срок (лет):</label>
+                <input type="number" id="years" placeholder="1">
+                <button onclick="calculate()">Рассчитать</button>
+                <p id="result"></p>
+            </div>
+        </div>
+        <div class="section" id="chart">
+            <h2>График цены BTC/USD (пример на основе тренда)</h2>
+            <canvas id="btcChart"></canvas>
+        </div>
+    </div>
+    <footer>
+        <p>&copy; 2025 CryptoHub. Все права защищены. Инфо для общего ознакомления.</p>
+    </footer>
+    <script>
+        function calculate() {
+            const amount = parseFloat(document.getElementById('amount').value);
+            const rate = parseFloat(document.getElementById('rate').value) / 100;
+            const years = parseInt(document.getElementById('years').value);
+            if (isNaN(amount) || isNaN(rate) || isNaN(years)) {
+                document.getElementById('result').innerText = 'Введите все данные!';
+                return;
+            }
+            const futureValue = amount * Math.pow(1 + rate, years);
+            document.getElementById('result').innerText = `Итог: $${futureValue.toFixed(2)}`;
+        }
+
+        const ctx = document.getElementById('btcChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Авг'],
+                datasets: [{
+                    label: 'BTC/USD',
+                    data: [55000, 57000, 59000, 61000, 58000, 118769],
+                    borderColor: '#00ff99',
+                    backgroundColor: 'rgba(0, 255, 153, 0.2)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        title: {
+                            display: true,
+                            text: 'Цена ($)',
+                            color: '#e0e0e0'
+                        },
+                        ticks: { color: '#e0e0e0' }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Месяц',
+                            color: '#e0e0e0'
+                        },
+                        ticks: { color: '#e0e0e0' }
+                    }
+                },
+                plugins: {
+                    legend: { labels: { color: '#e0e0e0' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
